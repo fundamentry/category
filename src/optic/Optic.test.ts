@@ -1,4 +1,4 @@
-import { assert, describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { Failure, type Result, Success } from '@fundamentry/coproduct';
 
@@ -7,18 +7,6 @@ import { Lens } from '#project/lens';
 import { FallibleMorphism, Morphism } from '#project/morphism';
 import { Optional } from '#project/optional';
 import { Prism } from '#project/prism';
-
-function success<A>(result: Result<A, unknown>): A {
-  assert(result.ok());
-
-  return result.value();
-}
-
-function failure<E>(result: Result<unknown, E>): E {
-  assert(!result.ok());
-
-  return result.error();
-}
 
 describe('Optic', () => {
   const increment = Iso.of(
@@ -74,8 +62,8 @@ describe('Optic', () => {
           Prism<number, number, 'negative'>
         >();
         expect(composed).toBeInstanceOf(Prism);
-        expect(success(composed.preview(0))).toBe(1);
-        expect(failure(composed.preview(-5))).toBe('negative');
+        expect(composed.preview(0)).toEqual(new Success(1));
+        expect(composed.preview(-5)).toEqual(new Failure('negative'));
         expect(composed.review(5)).toBe(4);
       });
 
@@ -84,8 +72,8 @@ describe('Optic', () => {
 
         expectTypeOf(composed).toEqualTypeOf<Optional<number, number, 'odd'>>();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(1))).toBe(2);
-        expect(failure(composed.preview(2))).toBe('odd');
+        expect(composed.preview(1)).toEqual(new Success(2));
+        expect(composed.preview(2)).toEqual(new Failure('odd'));
         expect(composed.set(1, 10)).toBe(9);
         expect(composed.set(2, 10)).toBe(2);
       });
@@ -117,8 +105,8 @@ describe('Optic', () => {
           Optional<number, number, 'negative'>
         >();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(24))).toBe(2);
-        expect(failure(composed.preview(5))).toBe('negative');
+        expect(composed.preview(24)).toEqual(new Success(2));
+        expect(composed.preview(5)).toEqual(new Failure('negative'));
         expect(composed.set(24, 7)).toBe(74);
         expect(composed.set(5, 7)).toBe(5);
       });
@@ -128,8 +116,8 @@ describe('Optic', () => {
 
         expectTypeOf(composed).toEqualTypeOf<Optional<number, number, 'odd'>>();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(24))).toBe(2);
-        expect(failure(composed.preview(34))).toBe('odd');
+        expect(composed.preview(24)).toEqual(new Success(2));
+        expect(composed.preview(34)).toEqual(new Failure('odd'));
         expect(composed.set(24, 8)).toBe(84);
         expect(composed.set(34, 8)).toBe(34);
       });
@@ -143,8 +131,8 @@ describe('Optic', () => {
           Prism<number, number, 'negative'>
         >();
         expect(composed).toBeInstanceOf(Prism);
-        expect(success(composed.preview(1))).toBe(2);
-        expect(failure(composed.preview(0))).toBe('negative');
+        expect(composed.preview(1)).toEqual(new Success(2));
+        expect(composed.preview(0)).toEqual(new Failure('negative'));
         expect(composed.review(5)).toBe(4);
       });
 
@@ -155,8 +143,8 @@ describe('Optic', () => {
           Optional<number, number, 'negative'>
         >();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(24))).toBe(2);
-        expect(failure(composed.preview(-5))).toBe('negative');
+        expect(composed.preview(24)).toEqual(new Success(2));
+        expect(composed.preview(-5)).toEqual(new Failure('negative'));
         expect(composed.set(24, 7)).toBe(74);
         expect(composed.set(-5, 7)).toBe(-5);
       });
@@ -168,8 +156,8 @@ describe('Optic', () => {
           Prism<number, number, 'negative'>
         >();
         expect(composed).toBeInstanceOf(Prism);
-        expect(success(composed.preview(3))).toBe(3);
-        expect(failure(composed.preview(-1))).toBe('negative');
+        expect(composed.preview(3)).toEqual(new Success(3));
+        expect(composed.preview(-1)).toEqual(new Failure('negative'));
         expect(composed.review(5)).toBe(5);
       });
 
@@ -180,9 +168,9 @@ describe('Optic', () => {
           Optional<number, number, 'negative' | 'odd'>
         >();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(2))).toBe(2);
-        expect(failure(composed.preview(3))).toBe('odd');
-        expect(failure(composed.preview(-2))).toBe('negative');
+        expect(composed.preview(2)).toEqual(new Success(2));
+        expect(composed.preview(3)).toEqual(new Failure('odd'));
+        expect(composed.preview(-2)).toEqual(new Failure('negative'));
         expect(composed.set(2, 10)).toBe(10);
         expect(composed.set(3, 10)).toBe(3);
       });
@@ -194,8 +182,8 @@ describe('Optic', () => {
 
         expectTypeOf(composed).toEqualTypeOf<Optional<number, number, 'odd'>>();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(2))).toBe(3);
-        expect(failure(composed.preview(1))).toBe('odd');
+        expect(composed.preview(2)).toEqual(new Success(3));
+        expect(composed.preview(1)).toEqual(new Failure('odd'));
         expect(composed.set(2, 7)).toBe(6);
         expect(composed.set(1, 7)).toBe(1);
       });
@@ -205,8 +193,8 @@ describe('Optic', () => {
 
         expectTypeOf(composed).toEqualTypeOf<Optional<number, number, 'odd'>>();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(24))).toBe(2);
-        expect(failure(composed.preview(25))).toBe('odd');
+        expect(composed.preview(24)).toEqual(new Success(2));
+        expect(composed.preview(25)).toEqual(new Failure('odd'));
         expect(composed.set(24, 7)).toBe(74);
         expect(composed.set(25, 7)).toBe(25);
       });
@@ -218,9 +206,9 @@ describe('Optic', () => {
           Optional<number, number, 'odd' | 'negative'>
         >();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(2))).toBe(2);
-        expect(failure(composed.preview(1))).toBe('odd');
-        expect(failure(composed.preview(-2))).toBe('negative');
+        expect(composed.preview(2)).toEqual(new Success(2));
+        expect(composed.preview(1)).toEqual(new Failure('odd'));
+        expect(composed.preview(-2)).toEqual(new Failure('negative'));
         expect(composed.set(2, 8)).toBe(8);
         expect(composed.set(-2, 8)).toBe(-2);
       });
@@ -230,8 +218,8 @@ describe('Optic', () => {
 
         expectTypeOf(composed).toEqualTypeOf<Optional<number, number, 'odd'>>();
         expect(composed).toBeInstanceOf(Optional);
-        expect(success(composed.preview(4))).toBe(4);
-        expect(failure(composed.preview(3))).toBe('odd');
+        expect(composed.preview(4)).toEqual(new Success(4));
+        expect(composed.preview(3)).toEqual(new Failure('odd'));
         expect(composed.set(4, 8)).toBe(8);
         expect(composed.set(3, 8)).toBe(3);
       });

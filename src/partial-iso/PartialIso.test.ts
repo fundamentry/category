@@ -71,11 +71,9 @@ describe('PartialIso', () => {
       const backward = iso.from(input);
 
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(forward.ok());
-      expect(forward.value()).toBe(afterA);
+      expect(forward).toEqual(new Success(afterA));
       expect(fromA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(backward.ok());
-      expect(backward.value()).toBe(beforeA);
+      expect(backward).toEqual(new Success(beforeA));
     });
 
     it('must infer the types of both sides and both errors', () => {
@@ -91,8 +89,7 @@ describe('PartialIso', () => {
 
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
       expect(fromA).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must return the failure of the forward function as is', () => {
@@ -136,8 +133,7 @@ describe('PartialIso', () => {
 
       expect(fromA).toHaveBeenCalledExactlyOnceWith(input);
       expect(toA).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(beforeA);
+      expect(result).toEqual(new Success(beforeA));
     });
 
     it('must return the failure of the backward function as is', () => {
@@ -163,8 +159,7 @@ describe('PartialIso', () => {
 
       const backward = digits.from(forward.value());
 
-      assert(backward.ok());
-      expect(backward.value()).toBe('42');
+      expect(backward).toEqual(new Success('42'));
     });
 
     it('must go forward to the value that went back', () => {
@@ -174,18 +169,15 @@ describe('PartialIso', () => {
 
       const forward = digits.to(backward.value());
 
-      assert(forward.ok());
-      expect(forward.value()).toBe(42);
+      expect(forward).toEqual(new Success(42));
     });
 
     it('must fail in either direction for a value outside its domain', () => {
       const forward = digits.to('x');
       const backward = digits.from(-1);
 
-      assert(!forward.ok());
-      expect(forward.error()).toBe('not digits');
-      assert(!backward.ok());
-      expect(backward.error()).toBe('not a natural number');
+      expect(forward).toEqual(new Failure('not digits'));
+      expect(backward).toEqual(new Failure('not a natural number'));
     });
   });
 
@@ -197,11 +189,9 @@ describe('PartialIso', () => {
       const backward = inverse.from(input);
 
       expect(fromA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(forward.ok());
-      expect(forward.value()).toBe(beforeA);
+      expect(forward).toEqual(new Success(beforeA));
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(backward.ok());
-      expect(backward.value()).toBe(afterA);
+      expect(backward).toEqual(new Success(afterA));
     });
 
     it('must not call either function', () => {
@@ -216,10 +206,8 @@ describe('PartialIso', () => {
       const forward = iso.to(input);
       const backward = iso.from(input);
 
-      assert(forward.ok());
-      expect(forward.value()).toBe(afterA);
-      assert(backward.ok());
-      expect(backward.value()).toBe(beforeA);
+      expect(forward).toEqual(new Success(afterA));
+      expect(backward).toEqual(new Success(beforeA));
     });
 
     it('must swap the sides and the errors', () => {
@@ -235,8 +223,7 @@ describe('PartialIso', () => {
 
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
       expect(toB).toHaveBeenCalledExactlyOnceWith(afterA);
-      assert(result.ok());
-      expect(result.value()).toBe(afterB);
+      expect(result).toEqual(new Success(afterB));
     });
 
     it('must go backward through the next first and then this', () => {
@@ -244,8 +231,7 @@ describe('PartialIso', () => {
 
       expect(fromB).toHaveBeenCalledExactlyOnceWith(input);
       expect(fromA).toHaveBeenCalledExactlyOnceWith(beforeB);
-      assert(result.ok());
-      expect(result.value()).toBe(beforeA);
+      expect(result).toEqual(new Success(beforeA));
     });
 
     it('must return the failure of this forward as is without calling the next', () => {
@@ -274,13 +260,11 @@ describe('PartialIso', () => {
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
       expect(toB).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(toC).toHaveBeenCalledExactlyOnceWith(afterB);
-      assert(forward.ok());
-      expect(forward.value()).toBe(afterC);
+      expect(forward).toEqual(new Success(afterC));
       expect(fromC).toHaveBeenCalledExactlyOnceWith(input);
       expect(fromB).toHaveBeenCalledExactlyOnceWith(beforeC);
       expect(fromA).toHaveBeenCalledExactlyOnceWith(beforeB);
-      assert(backward.ok());
-      expect(backward.value()).toBe(beforeA);
+      expect(backward).toEqual(new Success(beforeA));
     });
 
     it('must not call any function before the composition is applied', () => {
@@ -341,10 +325,8 @@ describe('PartialIso', () => {
         const forward = iso.to(1);
         const backward = iso.from(1);
 
-        assert(forward.ok());
-        expect(forward.value()).toBe(1);
-        assert(backward.ok());
-        expect(backward.value()).toBe(1);
+        expect(forward).toEqual(new Success(1));
+        expect(backward).toEqual(new Success(1));
       });
     });
   });
@@ -359,11 +341,9 @@ describe('PartialIso', () => {
       const backward = iso.from(input);
 
       expect(to).toHaveBeenCalledExactlyOnceWith(input);
-      assert(forward.ok());
-      expect(forward.value()).toBe(afterA);
+      expect(forward).toEqual(new Success(afterA));
       expect(from).toHaveBeenCalledExactlyOnceWith(input);
-      assert(backward.ok());
-      expect(backward.value()).toBe(beforeA);
+      expect(backward).toEqual(new Success(beforeA));
     });
 
     it('must not call either function', () => {
@@ -400,11 +380,9 @@ describe('PartialIso', () => {
       const backward = iso.from(input);
 
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(forward.ok());
-      expect(forward.value()).toBe(afterA);
+      expect(forward).toEqual(new Success(afterA));
       expect(review).toHaveBeenCalledExactlyOnceWith(input);
-      assert(backward.ok());
-      expect(backward.value()).toBe(beforeA);
+      expect(backward).toEqual(new Success(beforeA));
     });
 
     it('must return the failure of the preview as is', () => {
@@ -445,10 +423,8 @@ describe('PartialIso', () => {
       const forward = PartialIso.id<symbol>().to(input);
       const backward = PartialIso.id<symbol>().from(input);
 
-      assert(forward.ok());
-      expect(forward.value()).toBe(input);
-      assert(backward.ok());
-      expect(backward.value()).toBe(input);
+      expect(forward).toEqual(new Success(input));
+      expect(backward).toEqual(new Success(input));
     });
 
     it.each([
@@ -461,11 +437,9 @@ describe('PartialIso', () => {
       const backward = iso.from(input);
 
       expect(toA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(forward.ok());
-      expect(forward.value()).toBe(afterA);
+      expect(forward).toEqual(new Success(afterA));
       expect(fromA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(backward.ok());
-      expect(backward.value()).toBe(beforeA);
+      expect(backward).toEqual(new Success(beforeA));
     });
 
     it('must never fail in either direction', () => {

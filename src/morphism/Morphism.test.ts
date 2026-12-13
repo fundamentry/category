@@ -1,12 +1,4 @@
-import {
-  assert,
-  beforeEach,
-  describe,
-  expect,
-  expectTypeOf,
-  it,
-  vi,
-} from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { type Either, Left, Right } from '@fundamentry/coproduct';
 
@@ -262,8 +254,7 @@ describe('Morphism', () => {
 
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
       expect(fb).not.toHaveBeenCalled();
-      assert(result.isLeft());
-      expect(result.left()).toBe(afterA);
+      expect(result).toEqual(new Left(afterA));
     });
 
     it('must apply the other morphism to a right and keep its result as is in a right', () => {
@@ -271,8 +262,7 @@ describe('Morphism', () => {
 
       expect(fb).toHaveBeenCalledExactlyOnceWith(input);
       expect(fa).not.toHaveBeenCalled();
-      assert(result.isRight());
-      expect(result.right()).toBe(afterB);
+      expect(result).toEqual(new Right(afterB));
     });
 
     it('must not call either function before it is applied', () => {

@@ -1,12 +1,4 @@
-import {
-  assert,
-  beforeEach,
-  describe,
-  expect,
-  expectTypeOf,
-  it,
-  vi,
-} from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { Failure, type Result, Success } from '@fundamentry/coproduct';
 
@@ -96,8 +88,7 @@ describe('Optional', () => {
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(getA).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must return the failure of the preview function as is', () => {
@@ -141,8 +132,7 @@ describe('Optional', () => {
     it('must preview the value it set on a matching source', () => {
       const result = head.preview(head.set([1, 2], 9));
 
-      assert(result.ok());
-      expect(result.value()).toBe(9);
+      expect(result).toEqual(new Success(9));
     });
 
     it('must leave a matching source unchanged when setting its focus', () => {
@@ -204,8 +194,7 @@ describe('Optional', () => {
       const result = miss.mapError(Morphism.of(spy)).preview(input);
 
       expect(spy).toHaveBeenCalledExactlyOnceWith(failure.error());
-      assert(!result.ok());
-      expect(result.error()).toBe(mapped);
+      expect(result).toEqual(new Failure(mapped));
     });
 
     it('must return a successful preview as is without mapping', () => {
@@ -214,8 +203,7 @@ describe('Optional', () => {
       const result = a.mapError(Morphism.of(spy)).preview(input);
 
       expect(spy).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must modify with the modifier', () => {
@@ -243,8 +231,7 @@ describe('Optional', () => {
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(previewB).toHaveBeenCalledExactlyOnceWith(afterA);
-      assert(result.ok());
-      expect(result.value()).toBe(afterB);
+      expect(result).toEqual(new Success(afterB));
     });
 
     it('must return the failure of this optional as is without previewing the next', () => {
@@ -294,8 +281,7 @@ describe('Optional', () => {
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(previewB).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(previewC).toHaveBeenCalledExactlyOnceWith(afterB);
-      assert(result.ok());
-      expect(result.value()).toBe(afterC);
+      expect(result).toEqual(new Success(afterC));
 
       expect(optional.modify(Morphism.of(fn)).apply(input)).toBe(beforeA);
       expect(getA).toHaveBeenCalledExactlyOnceWith(input);
@@ -339,8 +325,7 @@ describe('Optional', () => {
 
         const result = composed.preview(1);
 
-        assert(result.ok());
-        expect(result.value()).toBe(1);
+        expect(result).toEqual(new Success(1));
         expect(composed.set(1, 2)).toBe(2);
         expect(composed.modify(increment).apply(1)).toBe(2);
       });
@@ -352,8 +337,7 @@ describe('Optional', () => {
 
         const result = composed.preview(1);
 
-        assert(result.ok());
-        expect(result.value()).toBe(1);
+        expect(result).toEqual(new Success(1));
         expect(composed.set(1, 2)).toBe(2);
         expect(composed.modify(increment).apply(1)).toBe(2);
       });
@@ -366,8 +350,7 @@ describe('Optional', () => {
 
       const result = Optional.id<symbol>().preview(input);
 
-      assert(result.ok());
-      expect(result.value()).toBe(input);
+      expect(result).toEqual(new Success(input));
       expect(Optional.id<symbol>().set(input, value)).toBe(value);
     });
 

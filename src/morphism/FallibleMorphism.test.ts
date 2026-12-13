@@ -1,12 +1,4 @@
-import {
-  assert,
-  beforeEach,
-  describe,
-  expect,
-  expectTypeOf,
-  it,
-  vi,
-} from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { Failure, type Result, Success } from '@fundamentry/coproduct';
 
@@ -50,8 +42,7 @@ describe('FallibleMorphism', () => {
       const result = a.apply(input);
 
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must call the function with the argument and return its failure as is', () => {
@@ -118,8 +109,7 @@ describe('FallibleMorphism', () => {
 
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
       expect(fb).toHaveBeenCalledExactlyOnceWith(afterA);
-      assert(result.ok());
-      expect(result.value()).toBe(afterB);
+      expect(result).toEqual(new Success(afterB));
     });
 
     it.each([
@@ -131,8 +121,7 @@ describe('FallibleMorphism', () => {
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
       expect(fb).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(fc).toHaveBeenCalledExactlyOnceWith(afterB);
-      assert(result.ok());
-      expect(result.value()).toBe(afterC);
+      expect(result).toEqual(new Success(afterC));
     });
 
     it('must return the failure of this morphism as is without calling the next', () => {
@@ -185,8 +174,7 @@ describe('FallibleMorphism', () => {
 
         const result = composed.apply(0);
 
-        assert(result.ok());
-        expect(result.value()).toBe(count);
+        expect(result).toEqual(new Success(count));
       });
 
       it('must not overflow the stack when composed from the right', () => {
@@ -196,8 +184,7 @@ describe('FallibleMorphism', () => {
 
         const result = composed.apply(0);
 
-        assert(result.ok());
-        expect(result.value()).toBe(count);
+        expect(result).toEqual(new Success(count));
       });
 
       it('must not overflow the stack when joining two long chains', () => {
@@ -208,8 +195,7 @@ describe('FallibleMorphism', () => {
 
         const result = chain.andThen(chain).apply(0);
 
-        assert(result.ok());
-        expect(result.value()).toBe(2 * count);
+        expect(result).toEqual(new Success(2 * count));
       });
 
       it('must not overflow the stack when failing early', () => {
@@ -264,8 +250,7 @@ describe('FallibleMorphism', () => {
       const result = FallibleMorphism.from(Morphism.of(fn)).apply(input);
 
       expect(fn).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(output);
+      expect(result).toEqual(new Success(output));
     });
 
     it('must not call the morphism', () => {
@@ -300,8 +285,7 @@ describe('FallibleMorphism', () => {
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
       expect(fn).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(fc).toHaveBeenCalledExactlyOnceWith(converted);
-      assert(result.ok());
-      expect(result.value()).toBe(afterC);
+      expect(result).toEqual(new Success(afterC));
     });
 
     it('must not overflow the stack when composing many converted morphisms', () => {
@@ -316,8 +300,7 @@ describe('FallibleMorphism', () => {
 
       const result = composed.apply(0);
 
-      assert(result.ok());
-      expect(result.value()).toBe(count);
+      expect(result).toEqual(new Success(count));
     });
 
     it('must never fail', () => {
@@ -338,8 +321,7 @@ describe('FallibleMorphism', () => {
 
       expect(predicate).toHaveBeenCalledExactlyOnceWith(input);
       expect(toError).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(input);
+      expect(result).toEqual(new Success(input));
     });
 
     it('must fail with the error built for the argument when the predicate does not hold', () => {
@@ -353,8 +335,7 @@ describe('FallibleMorphism', () => {
 
       expect(predicate).toHaveBeenCalledExactlyOnceWith(input);
       expect(toError).toHaveBeenCalledExactlyOnceWith(input);
-      assert(!result.ok());
-      expect(result.error()).toBe(error);
+      expect(result).toEqual(new Failure(error));
     });
 
     it('must not call the predicate or build an error', () => {
@@ -399,8 +380,7 @@ describe('FallibleMorphism', () => {
       const result = a.map(Morphism.of(fn)).apply(input);
 
       expect(fn).toHaveBeenCalledExactlyOnceWith(afterA);
-      assert(result.ok());
-      expect(result.value()).toBe(output);
+      expect(result).toEqual(new Success(output));
     });
 
     it('must return a failure as is without calling the morphism', () => {
@@ -423,8 +403,7 @@ describe('FallibleMorphism', () => {
     it('must be an identity when mapped with the identity morphism', () => {
       const result = a.map(Morphism.id()).apply(input);
 
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must compose when mapped twice', () => {
@@ -433,9 +412,8 @@ describe('FallibleMorphism', () => {
       const twice = base.map(length).map(double).apply('abc');
       const once = base.map(length.andThen(double)).apply('abc');
 
-      assert(twice.ok());
-      assert(once.ok());
-      expect(twice.value()).toBe(once.value());
+      expect(once).toBeInstanceOf(Success);
+      expect(twice).toEqual(once);
     });
 
     it('must not overflow the stack when mapped many times', () => {
@@ -448,8 +426,7 @@ describe('FallibleMorphism', () => {
 
       const result = mapped.apply(0);
 
-      assert(result.ok());
-      expect(result.value()).toBe(count);
+      expect(result).toEqual(new Success(count));
     });
 
     it('must change the codomain and keep the error type', () => {
@@ -472,8 +449,7 @@ describe('FallibleMorphism', () => {
 
       expect(ffail).toHaveBeenCalledExactlyOnceWith(input);
       expect(fn).toHaveBeenCalledExactlyOnceWith(failure.error());
-      assert(!result.ok());
-      expect(result.error()).toBe(mapped);
+      expect(result).toEqual(new Failure(mapped));
     });
 
     it('must return a success as is without mapping', () => {
@@ -483,8 +459,7 @@ describe('FallibleMorphism', () => {
 
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
       expect(fn).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must not call any function before it is applied', () => {
@@ -505,8 +480,7 @@ describe('FallibleMorphism', () => {
 
       expect(ffail).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(fb).not.toHaveBeenCalled();
-      assert(!result.ok());
-      expect(result.error()).toBe(mapped);
+      expect(result).toEqual(new Failure(mapped));
     });
 
     it('must change the error type and keep the domain and codomain', () => {
@@ -524,24 +498,21 @@ describe('FallibleMorphism', () => {
     it('must succeed with the argument as is', () => {
       const result = FallibleMorphism.id<symbol>().apply(input);
 
-      assert(result.ok());
-      expect(result.value()).toBe(input);
+      expect(result).toEqual(new Success(input));
     });
 
     it('must be a left identity for andThen', () => {
       const result = FallibleMorphism.id<symbol>().andThen(a).apply(input);
 
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must be a right identity for andThen', () => {
       const result = a.andThen(FallibleMorphism.id()).apply(input);
 
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must be a left identity for a failing morphism', () => {
@@ -565,8 +536,7 @@ describe('FallibleMorphism', () => {
       expect(fa).toHaveBeenCalledExactlyOnceWith(input);
       expect(fb).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(fc).toHaveBeenCalledExactlyOnceWith(afterB);
-      assert(result.ok());
-      expect(result.value()).toBe(afterC);
+      expect(result).toEqual(new Success(afterC));
     });
 
     it('must never fail', () => {

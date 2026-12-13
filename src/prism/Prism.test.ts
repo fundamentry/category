@@ -97,8 +97,7 @@ describe('Prism', () => {
       const result = prism.preview(input);
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
       expect(prism.review(input)).toBe(beforeA);
       expect(reviewA).toHaveBeenCalledExactlyOnceWith(input);
     });
@@ -130,8 +129,7 @@ describe('Prism', () => {
 
       expect(predicate).toHaveBeenCalledExactlyOnceWith(input);
       expect(toError).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(input);
+      expect(result).toEqual(new Success(input));
     });
 
     it('must fail with the error built for the argument when the predicate does not hold', () => {
@@ -143,8 +141,7 @@ describe('Prism', () => {
 
       expect(predicate).toHaveBeenCalledExactlyOnceWith(input);
       expect(toError).toHaveBeenCalledExactlyOnceWith(input);
-      assert(!result.ok());
-      expect(result.error()).toBe(error);
+      expect(result).toEqual(new Failure(error));
     });
 
     it('must review the value as is', () => {
@@ -171,10 +168,8 @@ describe('Prism', () => {
       const found = digits.preview(42);
       const missing = digits.preview(-1);
 
-      assert(found.ok());
-      expect(found.value()).toBe('42');
-      assert(!missing.ok());
-      expect(missing.error()).toBe('negative');
+      expect(found).toEqual(new Success('42'));
+      expect(missing).toEqual(new Failure('negative'));
       expect(digits.review('42')).toBe(42);
     });
 
@@ -203,8 +198,7 @@ describe('Prism', () => {
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(reviewA).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must return the failure of the preview function as is', () => {
@@ -278,8 +272,7 @@ describe('Prism', () => {
     it('must be previewed back to its argument', () => {
       const result = number.preview(number.review(42));
 
-      assert(result.ok());
-      expect(result.value()).toBe(42);
+      expect(result).toEqual(new Success(42));
     });
 
     it('must rebuild the source from a successful preview', () => {
@@ -355,8 +348,7 @@ describe('Prism', () => {
       const result = miss.mapError(Morphism.of(fn)).preview(input);
 
       expect(fn).toHaveBeenCalledExactlyOnceWith(failure.error());
-      assert(!result.ok());
-      expect(result.error()).toBe(mapped);
+      expect(result).toEqual(new Failure(mapped));
     });
 
     it('must return a successful preview as is without mapping', () => {
@@ -365,8 +357,7 @@ describe('Prism', () => {
       const result = a.mapError(Morphism.of(fn)).preview(input);
 
       expect(fn).not.toHaveBeenCalled();
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
     });
 
     it('must review with the review function', () => {
@@ -397,8 +388,7 @@ describe('Prism', () => {
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(previewB).toHaveBeenCalledExactlyOnceWith(afterA);
-      assert(result.ok());
-      expect(result.value()).toBe(afterB);
+      expect(result).toEqual(new Success(afterB));
     });
 
     it('must review with the next prism first and then this', () => {
@@ -434,8 +424,7 @@ describe('Prism', () => {
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(previewB).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(previewC).toHaveBeenCalledExactlyOnceWith(afterB);
-      assert(result.ok());
-      expect(result.value()).toBe(afterC);
+      expect(result).toEqual(new Success(afterC));
 
       expect(prism.review(input)).toBe(beforeA);
       expect(reviewC).toHaveBeenCalledExactlyOnceWith(input);
@@ -457,8 +446,7 @@ describe('Prism', () => {
       const previewed = composed.preview(composed.review(42));
       const rebuilt = composed.preview('42');
 
-      assert(previewed.ok());
-      expect(previewed.value()).toBe(42);
+      expect(previewed).toEqual(new Success(42));
       assert(rebuilt.ok());
       expect(composed.review(rebuilt.value())).toBe('42');
     });
@@ -499,8 +487,7 @@ describe('Prism', () => {
         const result = composed.preview(source);
 
         expect(source).toBe(count);
-        assert(result.ok());
-        expect(result.value()).toBe(0);
+        expect(result).toEqual(new Success(0));
       });
     });
   });
@@ -509,8 +496,7 @@ describe('Prism', () => {
     it('must return the argument as is in both directions', () => {
       const result = Prism.id<symbol>().preview(input);
 
-      assert(result.ok());
-      expect(result.value()).toBe(input);
+      expect(result).toEqual(new Success(input));
       expect(Prism.id<symbol>().review(input)).toBe(input);
     });
 
@@ -520,8 +506,7 @@ describe('Prism', () => {
       const result = composed.preview(input);
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
       expect(composed.review(input)).toBe(beforeA);
       expect(reviewA).toHaveBeenCalledExactlyOnceWith(input);
     });
@@ -532,8 +517,7 @@ describe('Prism', () => {
       const result = composed.preview(input);
 
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
-      assert(result.ok());
-      expect(result.value()).toBe(afterA);
+      expect(result).toEqual(new Success(afterA));
       expect(composed.review(input)).toBe(beforeA);
       expect(reviewA).toHaveBeenCalledExactlyOnceWith(input);
     });
@@ -549,8 +533,7 @@ describe('Prism', () => {
       expect(previewA).toHaveBeenCalledExactlyOnceWith(input);
       expect(previewB).toHaveBeenCalledExactlyOnceWith(afterA);
       expect(previewC).toHaveBeenCalledExactlyOnceWith(afterB);
-      assert(result.ok());
-      expect(result.value()).toBe(afterC);
+      expect(result).toEqual(new Success(afterC));
 
       expect(composed.review(input)).toBe(beforeA);
       expect(reviewC).toHaveBeenCalledExactlyOnceWith(input);
