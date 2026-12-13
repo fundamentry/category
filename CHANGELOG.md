@@ -1,3 +1,9 @@
+## 1.1.3
+
+### 🩹 Fixes
+
+- upgrade '@fundamentry/coproduct' to 1.4.0 ([626584c](https://github.com/fundamentry/category/commit/626584c))
+
 ## 1.1.2
 
 ### 🩹 Fixes
