@@ -65,10 +65,7 @@
         "import/no-extraneous-dependencies": [
           "error",
           {
-            "devDependencies": [
-              "**/*.test.ts",
-              "vitest.config.ts"
-            ],
+            "devDependencies": true,
             "optionalDependencies": false
           }
         ]
