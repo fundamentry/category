@@ -60,7 +60,7 @@
     "typecheck": "tsc"
   },
   "peerDependencies": {
-    "@fundamentry/coproduct": "catalog:"
+    "@fundamentry/coproduct": "^1.4.0"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
