@@ -5,3 +5,4 @@ export * from '#project/optic';
 export * from '#project/optional';
 export * from '#project/partial-iso';
 export * from '#project/prism';
+export * from '#project/traversal';

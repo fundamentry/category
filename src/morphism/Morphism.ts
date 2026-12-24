@@ -29,6 +29,31 @@ export class Morphism<in A, out B> {
     return Morphism.of(a => a);
   }
 
+  static flatMap<A, B>(
+    morphism: Morphism<A, readonly B[]>
+  ): Morphism<readonly A[], readonly B[]> {
+    const from = (
+      values: readonly A[],
+      index: number,
+      results: B[]
+    ): Route<readonly B[], never> =>
+      index === values.length
+        ? new More(results, new Single((done: readonly B[]) => done))
+        : new More(
+            values[index] as A,
+            new Concat(
+              morphism[pathOf],
+              new Bind((found: readonly B[]) => {
+                found.forEach(value => results.push(value));
+
+                return from(values, index + 1, results);
+              })
+            )
+          );
+
+    return new Morphism(new Bind(values => from(values, 0, [])));
+  }
+
   apply(a: A): B {
     return this.#apply(a);
   }

@@ -47,8 +47,8 @@ export class Lens<in out S, in out A> extends Optic<'lens', S, A, never> {
     return this.#optional().modify(morphism);
   }
 
-  [convert](target: 'lens' | 'optional'): Optic.Any {
-    return target === 'lens' ? this : this.#optional();
+  [convert](target: 'lens' | 'optional' | 'traversal'): Optic.Any {
+    return target === 'lens' ? this : this.#optional()[convert](target);
   }
 
   [compose]<B>(next: Lens<A, B>): Lens<S, B> {

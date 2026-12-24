@@ -331,6 +331,85 @@ describe('Morphism', () => {
     });
   });
 
+  describe('flatMap', () => {
+    const digits = Morphism.of((value: number): readonly number[] =>
+      Array.from(String(value), Number)
+    );
+
+    it('must apply the morphism to every element and join their results in order', () => {
+      expect(Morphism.flatMap(digits).apply([12, 3, 45])).toEqual([
+        1, 2, 3, 4, 5,
+      ]);
+    });
+
+    it('must skip an element whose result is empty', () => {
+      const none = Morphism.of((): readonly number[] => []);
+
+      expect(Morphism.flatMap(none).apply([1, 2])).toEqual([]);
+    });
+
+    it('must return an empty array for an empty argument without calling the function', () => {
+      const fn = vi.fn((): readonly symbol[] => [afterA]);
+
+      expect(Morphism.flatMap(Morphism.of(fn)).apply([])).toEqual([]);
+      expect(fn).not.toHaveBeenCalled();
+    });
+
+    it('must not call the function before it is applied', () => {
+      const fn = vi.fn((): readonly symbol[] => [afterA]);
+
+      Morphism.flatMap(Morphism.of(fn));
+
+      expect(fn).not.toHaveBeenCalled();
+    });
+
+    it('must return a new array on every application', () => {
+      const flattened = Morphism.flatMap(digits);
+
+      const once = flattened.apply([1]);
+      const twice = flattened.apply([2]);
+
+      expect(once).toEqual([1]);
+      expect(twice).toEqual([2]);
+    });
+
+    it('must propagate an error thrown by the function', () => {
+      const error = new Error('Oops!');
+      const failing = Morphism.of((): readonly number[] => {
+        throw error;
+      });
+
+      expect(() => Morphism.flatMap(failing).apply([1])).toThrow(error);
+    });
+
+    it('must lift the domain and the codomain into arrays', () => {
+      expectTypeOf(Morphism.flatMap(digits)).toEqualTypeOf<
+        Morphism<readonly number[], readonly number[]>
+      >();
+    });
+
+    describe('when the input or the nesting is large', () => {
+      const depth = 100_000;
+      const singleton = Morphism.of((value: number): readonly number[] => [
+        value + 1,
+      ]);
+
+      it('must not overflow the stack over many elements', () => {
+        const values = Array.from({ length: depth }, (_, index) => index);
+
+        expect(Morphism.flatMap(singleton).apply(values)).toHaveLength(depth);
+      });
+
+      it('must not overflow the stack when nested', () => {
+        const nested = Array.from({ length: depth }).reduce<
+          Morphism<number, readonly number[]>
+        >(inner => singleton.andThen(Morphism.flatMap(inner)), singleton);
+
+        expect(nested.apply(0)).toEqual([depth + 1]);
+      });
+    });
+  });
+
   describe('when combinators are nested deeply', () => {
     const depth = 100_000;
     const increment = Morphism.of((value: number) => value + 1);

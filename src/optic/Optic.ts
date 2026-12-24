@@ -2,21 +2,43 @@ import { type Iso } from '#project/iso';
 import { type Lens } from '#project/lens';
 import { type Optional } from '#project/optional';
 import { type Prism } from '#project/prism';
+import { type Traversal } from '#project/traversal';
 
 const joins = {
-  iso: { iso: 'iso', lens: 'lens', prism: 'prism', optional: 'optional' },
-  lens: { iso: 'lens', lens: 'lens', prism: 'optional', optional: 'optional' },
+  iso: {
+    iso: 'iso',
+    lens: 'lens',
+    prism: 'prism',
+    optional: 'optional',
+    traversal: 'traversal',
+  },
+  lens: {
+    iso: 'lens',
+    lens: 'lens',
+    prism: 'optional',
+    optional: 'optional',
+    traversal: 'traversal',
+  },
   prism: {
     iso: 'prism',
     lens: 'optional',
     prism: 'prism',
     optional: 'optional',
+    traversal: 'traversal',
   },
   optional: {
     iso: 'optional',
     lens: 'optional',
     prism: 'optional',
     optional: 'optional',
+    traversal: 'traversal',
+  },
+  traversal: {
+    iso: 'traversal',
+    lens: 'traversal',
+    prism: 'traversal',
+    optional: 'traversal',
+    traversal: 'traversal',
   },
 } as const;
 
@@ -38,6 +60,7 @@ export namespace Optic {
     lens: Lens<S, A>;
     prism: Prism<S, A, E>;
     optional: Optional<S, A, E>;
+    traversal: Traversal<S, A>;
   }
 
   export interface Any {

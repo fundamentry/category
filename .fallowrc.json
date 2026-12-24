@@ -66,6 +66,12 @@
         ]
       },
       {
+        "name": "traversal",
+        "patterns": [
+          "src/traversal/**"
+        ]
+      },
+      {
         "name": "partial-iso",
         "patterns": [
           "src/partial-iso/**"
@@ -80,7 +86,8 @@
           "morphism",
           "optic",
           "optional",
-          "prism"
+          "prism",
+          "traversal"
         ]
       },
       {
@@ -90,7 +97,8 @@
           "morphism",
           "optic",
           "optional",
-          "prism"
+          "prism",
+          "traversal"
         ]
       },
       {
@@ -104,7 +112,8 @@
           "lens",
           "morphism",
           "optic",
-          "prism"
+          "prism",
+          "traversal"
         ]
       },
       {
@@ -114,7 +123,8 @@
           "lens",
           "morphism",
           "optional",
-          "prism"
+          "prism",
+          "traversal"
         ]
       },
       {
@@ -124,7 +134,19 @@
           "lens",
           "morphism",
           "optic",
-          "optional"
+          "optional",
+          "traversal"
+        ]
+      },
+      {
+        "from": "traversal",
+        "allow": [
+          "iso",
+          "lens",
+          "morphism",
+          "optic",
+          "optional",
+          "prism"
         ]
       },
       {

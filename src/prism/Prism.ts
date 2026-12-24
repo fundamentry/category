@@ -88,13 +88,13 @@ export class Prism<in out S, in out A, out E> extends Optic<'prism', S, A, E> {
     return new Prism(this.#preview.mapError(morphism), this.#review);
   }
 
-  [convert](target: 'prism' | 'optional'): Optic.Any {
+  [convert](target: 'prism' | 'optional' | 'traversal'): Optic.Any {
     return target === 'prism'
       ? this
       : Optional.of(
           this.#preview,
           Morphism.of((morphism: Morphism<A, A>) => this.modify(morphism))
-        );
+        )[convert](target);
   }
 
   [compose]<B, F>(next: Prism<A, B, F>): Prism<S, B, E | F> {
