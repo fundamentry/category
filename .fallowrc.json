@@ -33,48 +33,72 @@
         "name": "iso",
         "patterns": [
           "src/iso/**"
+        ],
+        "publicFiles": [
+          "src/iso/index.ts"
         ]
       },
       {
         "name": "lens",
         "patterns": [
           "src/lens/**"
+        ],
+        "publicFiles": [
+          "src/lens/index.ts"
         ]
       },
       {
         "name": "morphism",
         "patterns": [
           "src/morphism/**"
+        ],
+        "publicFiles": [
+          "src/morphism/index.ts"
         ]
       },
       {
         "name": "optional",
         "patterns": [
           "src/optional/**"
+        ],
+        "publicFiles": [
+          "src/optional/index.ts"
         ]
       },
       {
         "name": "optic",
         "patterns": [
           "src/optic/**"
+        ],
+        "publicFiles": [
+          "src/optic/index.ts"
         ]
       },
       {
         "name": "prism",
         "patterns": [
           "src/prism/**"
+        ],
+        "publicFiles": [
+          "src/prism/index.ts"
         ]
       },
       {
         "name": "traversal",
         "patterns": [
           "src/traversal/**"
+        ],
+        "publicFiles": [
+          "src/traversal/index.ts"
         ]
       },
       {
         "name": "partial-iso",
         "patterns": [
           "src/partial-iso/**"
+        ],
+        "publicFiles": [
+          "src/partial-iso/index.ts"
         ]
       }
     ],
