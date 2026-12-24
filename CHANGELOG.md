@@ -1,3 +1,9 @@
+## 1.2.0
+
+### 🚀 Features
+
+- add 'Traversal' ([6920c2b](https://github.com/fundamentry/category/commit/6920c2b))
+
 ## 1.1.3
 
 ### 🩹 Fixes
